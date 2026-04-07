@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What Do You Know? - A Tampon & Its Worlds</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+:root {
+  --dark:  #1A1212;
+  --wine:  #7B253A;
+  --rose:  #C96A7C;
+  --blush: #EDCCD2;
+  --terr:  #C47142;
+  --cream: #FBF5ED;
+  --muted: #806A6A;
+  --gold:  #D4A044;
+  --char:  #1A1212;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: 'DM Sans', sans-serif; }
+body { background: var(--dark); color: var(--cream); overflow-x: hidden; }
+
+/* ── SCREENS ── */
+.screen { display: none; min-height: 100vh; }
+.screen.show { display: flex; }
+
+/* ── TITLE ── */
+#s-title {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2.5rem 2rem;
+  background: radial-gradient(ellipse 80% 60% at 30% 40%, #3a1020 0%, #1A1212 70%);
+  position: relative;
+  overflow: hidden;
+}
+#s-title::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(90deg, transparent, transparent 100px, rgba(201,106,124,.04) 100px, rgba(201,106,124,.04) 101px);
+  pointer-events: none;
+}
+.eyebrow {
+  font-size: .7rem; letter-spacing: .22em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 1rem;
+}
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.2rem, 6vw, 4.2rem);
+  line-height: 1.15; color: var(--cream); margin-bottom: .5rem;
+}
+h1 em { color: var(--rose); font-style: italic; }
+.sub {
+  font-size: 1rem; color: var(--blush); max-width: 520px;
+  line-height: 1.65; margin-bottom: .5rem; font-weight: 300;
+}
+.author { font-size: .8rem; color: var(--muted); margin-bottom: 2rem; }
+
+.btn-primary {
+  background: var(--wine); color: var(--cream);
+  border: 1.5px solid var(--rose);
+  padding: .85rem 2.4rem;
+  font-family: 'Playfair Display', serif; font-size: 1.05rem;
+  cursor: pointer; transition: all .22s; letter-spacing: .03em;
+}
+.btn-primary:hover { background: var(--rose); transform: translateY(-2px); }
+
+/* section pills */
+.pills { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: center; margin-top: 1.8rem; }
+.pill {
+  font-size: .7rem; letter-spacing: .12em; text-transform: uppercase;
+  padding: .28rem .75rem; border-radius: 2px;
+}
+
+/* ── GAME ── */
+#s-game { flex-direction: column; }
+
+.prog-outer { width: 100%; height: 3px; background: rgba(255,255,255,.08); flex-shrink: 0; }
+.prog-inner { height: 100%; background: linear-gradient(90deg, var(--wine), var(--gold)); transition: width .5s; }
+
+.g-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: .7rem 1.8rem; border-bottom: 1px solid rgba(255,255,255,.06);
+  flex-shrink: 0;
+}
+.q-label { font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.score-tag { background: var(--wine); color: var(--gold); padding: .2rem .75rem; font-size: .82rem; font-weight: 500; }
+
+.q-area {
+  max-width: 760px; width: 100%;
+  margin: 0 auto; padding: 2.5rem 1.8rem 1.5rem;
+  flex: 1;
+}
+.section-tag {
+  display: inline-block; font-size: .62rem; letter-spacing: .16em;
+  text-transform: uppercase; padding: .22rem .65rem; margin-bottom: .9rem;
+  font-weight: 500; border-radius: 2px;
+}
+.q-text {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.2rem, 2.8vw, 1.75rem);
+  line-height: 1.45; color: var(--cream); margin-bottom: 1.8rem;
+}
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-bottom: 1.2rem; }
+@media (max-width: 560px) { .opts { grid-template-columns: 1fr; } }
+
+.opt {
+  background: rgba(255,255,255,.04); border: 1.5px solid rgba(255,255,255,.1);
+  color: var(--cream); padding: .95rem 1.1rem;
+  font-family: 'DM Sans', sans-serif; font-size: .93rem;
+  cursor: pointer; text-align: left; transition: all .18s; line-height: 1.45;
+}
+.opt:hover:not(:disabled) { background: rgba(201,106,124,.15); border-color: var(--rose); }
+.opt.correct  { background: rgba(44,95,66,.4); border-color: #8fe3b5; color: #8fe3b5; }
+.opt.wrong    { background: rgba(123,37,58,.4); border-color: var(--rose); color: var(--blush); }
+.opt.show-c   { background: rgba(44,95,66,.15); border-color: rgba(143,227,181,.4); }
+.opt:disabled { cursor: default; }
+
+.expl {
+  border-left: 3px solid var(--gold); padding: 1rem 1.4rem;
+  background: rgba(251,245,237,.05); display: none; margin-top: .3rem;
+}
+.expl.show { display: block; }
+.expl-v { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; margin-bottom: .4rem; }
+.expl-v.ok { color: #8fe3b5; } .expl-v.no { color: var(--rose); }
+.expl-t { font-size: .93rem; line-height: 1.6; color: var(--blush); font-weight: 300; }
+.expl-s { font-size: .73rem; color: var(--muted); margin-top: .45rem; font-style: italic; }
+
+.next-btn {
+  display: none; margin-top: 1.4rem;
+  background: var(--wine); color: var(--cream); border: none;
+  padding: .7rem 1.9rem; font-family: 'Playfair Display', serif;
+  font-size: .98rem; cursor: pointer; transition: all .2s;
+}
+.next-btn:hover { background: var(--rose); }
+.next-btn.show { display: inline-block; }
+
+/* ── END ── */
+#s-end {
+  flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 3rem 2rem;
+  background: radial-gradient(ellipse 70% 50% at 70% 70%, #1a0c14 0%, #1A1212 60%);
+}
+.final-n {
+  font-family: 'Playfair Display', serif; font-size: 5.5rem;
+  color: var(--gold); line-height: 1; margin-bottom: .3rem;
+}
+.final-l { font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-bottom: 1.4rem; }
+.verdict {
+  font-family: 'Playfair Display', serif; font-size: clamp(1.1rem,2.5vw,1.45rem);
+  color: var(--cream); max-width: 580px; line-height: 1.55; margin-bottom: .9rem;
+}
+.close-line { font-size: .92rem; color: var(--blush); max-width: 530px; line-height: 1.7; font-weight: 300; margin-bottom: 2rem; }
+.btn-ghost {
+  background: transparent; border: 1.5px solid var(--muted); color: var(--muted);
+  padding: .55rem 1.7rem; font-size: .82rem; cursor: pointer; transition: all .2s;
+  font-family: 'DM Sans', sans-serif; letter-spacing: .05em;
+}
+.btn-ghost:hover { border-color: var(--blush); color: var(--blush); }
+</style>
+</head>
+<body>
+
+<!-- TITLE -->
+<div class="screen show" id="s-title">
+  <p class="eyebrow">GSWS 316 · SFU · Avleen Kaur Chawla</p>
+  <h1>What Do You <em>Actually</em> Know?</h1>
+  <p class="sub">A quiz about the Playtex Sport OdorShield - and everything an ordinary tampon reveals about labor, shame, science, exclusion, and corporate secrecy.</p>
+  <p class="author">10 questions · three analytical lenses</p>
+  <button class="btn-primary" onclick="start()">Begin →</button>
+  <div class="pills">
+    <span class="pill" style="background:rgba(123,37,58,.3);color:#EDCCD2;border:1px solid rgba(123,37,58,.5);">Q1: Object in the World</span>
+    <span class="pill" style="background:rgba(196,113,66,.3);color:#F5D5B8;border:1px solid rgba(196,113,66,.5);">Q2: World in the Object</span>
+    <span class="pill" style="background:rgba(58,80,122,.3);color:#C8D8F0;border:1px solid rgba(58,80,122,.5);">Q3: What Mapping Revealed</span>
+  </div>
+</div>
+
+<!-- GAME -->
+<div class="screen" id="s-game">
+  <div class="prog-outer"><div class="prog-inner" id="prog" style="width:0%"></div></div>
+  <div class="g-header">
+    <span class="q-label" id="qlabel">Question 1 of 10</span>
+    <span class="score-tag" id="stag">Score: 0</span>
+  </div>
+  <div class="q-area">
+    <span class="section-tag" id="stag2"></span>
+    <p class="q-text" id="qtext"></p>
+    <div class="opts" id="opts"></div>
+    <div class="expl" id="expl">
+      <p class="expl-v" id="expl-v"></p>
+      <p class="expl-t" id="expl-t"></p>
+      <p class="expl-s" id="expl-s"></p>
+    </div>
+    <button class="next-btn" id="nbtn" onclick="next()">Next →</button>
+  </div>
+</div>
+
+<!-- END -->
+<div class="screen" id="s-end">
+  <p class="eyebrow">Quiz Complete</p>
+  <div class="final-n" id="fn"></div>
+  <p class="final-l">correct answers</p>
+  <p class="verdict" id="fv"></p>
+  <p class="close-line">Every gap in your knowledge existed for a reason. The mapping process asks: who benefits from your not-knowing?<br><br><em>- Avleen Kaur Chawla, GSWS 316, SFU</em></p>
+  <button class="btn-ghost" onclick="replay()">← Play Again</button>
+</div>
+
+<script>
+const Qs = [
+  // ── Q1: Object in the World ──────────────────────────────────
+  {
+    section: "Q1 · How the Object Is in the World",
+    color: "#7B253A", bg: "rgba(123,37,58,.3)", border: "rgba(123,37,58,.6)",
+    q: "The Playtex Sport OdorShield is classified by the FDA as what kind of regulated product?",
+    opts: ["A cosmetic product (no medical oversight)", "A Class II medical device", "A Class III high-risk device requiring clinical trials", "An over-the-counter pharmaceutical"],
+    ans: 1,
+    expl: "Tampons are regulated as Class II medical devices - a classification that sounds rigorous, but which critics at the Harvard Petrie-Flom Center describe as effectively a 'rubber stamp.' The FDA last updated its tampon guidance in 2005.",
+    src: "FDA 510(k) database · Harvard Petrie-Flom Center blog, 2023"
+  },
+  {
+    section: "Q1 · How the Object Is in the World",
+    color: "#7B253A", bg: "rgba(123,37,58,.3)", border: "rgba(123,37,58,.6)",
+    q: "What does Playtex's own FAQ page say about whether their tampons are biodegradable?",
+    opts: ["The cotton core is fully biodegradable within 3 months", "The product cannot be claimed biodegradable - landfill conditions prevent breakdown", "The applicator is recyclable at most municipal facilities", "Playtex does not address biodegradability on their website"],
+    ans: 1,
+    expl: "Playtex's FAQ explicitly states their product cannot be claimed biodegradable because landfill conditions prevent breakdown within a year. This candid admission lives on a FAQ page - not the packaging - while the marketing says nothing about environmental impact.",
+    src: "Playtex.com FAQ (direct from company website)"
+  },
+  {
+    section: "Q1 · How the Object Is in the World",
+    color: "#7B253A", bg: "rgba(123,37,58,.3)", border: "rgba(123,37,58,.6)",
+    q: "Approximately how many tampons are discarded in the United States alone each year?",
+    opts: ["700 million", "2 billion", "7 billion", "20 billion"],
+    ans: 2,
+    expl: "Stanford Magazine estimated approximately 7 billion tampons are discarded in the US per year. Plastic applicators take over 20 years to break down in marine environments. Globally, 12 billion disposable menstrual products generate an estimated 245,000 tonnes of CO₂ annually (WHO/IJGO 2021).",
+    src: "Stanford Magazine · WHO / IJGO 2021"
+  },
+  // ── Q2: World in the Object ──────────────────────────────────
+  {
+    section: "Q2 · How the World Is in the Object",
+    color: "#C47142", bg: "rgba(196,113,66,.3)", border: "rgba(196,113,66,.6)",
+    q: "What does an ex-Tampax spokesperson's admission to The Village Voice reveal about the OdorShield marketing strategy?",
+    opts: [
+      "It was based on clinical research showing measurable odor reduction",
+      "The 'odor problem' was a belief cultivated in consumers - and then sold back to them as a solution",
+      "It was developed at the request of gynaecologists",
+      "It was a response to documented consumer health concerns"
+    ],
+    ans: 1,
+    expl: "The spokesperson admitted: 'There is a body of consumers who believe there may be an odor… and we want to give our consumer what she wants.' Manufactured insecurity - not a medical finding - is the explicit business strategy. Planned Parenthood complained; only a warning label resulted.",
+    src: "Ex-Tampax spokesperson, The Village Voice (cited in Into The Gloss)"
+  },
+  {
+    section: "Q2 · How the World Is in the Object",
+    color: "#C47142", bg: "rgba(196,113,66,.3)", border: "rgba(196,113,66,.6)",
+    q: "What do trade-secret laws mean for consumers who want to know the full safety profile of OdorShield's fragrance chemicals?",
+    opts: [
+      "Consumers can request full disclosure from Playtex directly",
+      "State disclosure laws require full ingredient lists",
+      "Fragrance formulas are protected even from state disclosure laws - individual chemicals remain unverifiable",
+      "The FDA publishes all fragrance chemicals in its public database"
+    ],
+    ans: 2,
+    expl: "A CBS News / Kaiser Family Foundation investigation in 2023 confirmed that trade-secret laws protect fragrance formulas even from state-level consumer protection disclosure laws. The chemicals that make OdorShield work cannot be independently verified for safety by consumers.",
+    src: "CBS News / KFF Investigation, 2023 · Harvard Petrie-Flom Center"
+  },
+  {
+    section: "Q2 · How the World Is in the Object",
+    color: "#C47142", bg: "rgba(196,113,66,.3)", border: "rgba(196,113,66,.6)",
+    q: "As of 2022, what percentage of locations in the Americas still applied taxes to menstrual products?",
+    opts: ["12%", "34%", "63%", "81%"],
+    ans: 2,
+    expl: "A 2022 PMC study ('Taxing Women's Bodies') found 63.2% of locations in the Americas still taxed menstrual products, at an average rate of 11.2%. Canada removed its federal 5% GST in 2015. The broader 'pink tax' - pricing women's products ~7% higher - persists across industries.",
+    src: "PMC – 'Taxing Women's Bodies' (2022) · WHEMSCA Canada"
+  },
+  {
+    section: "Q2 · How the World Is in the Object",
+    color: "#C47142", bg: "rgba(196,113,66,.3)", border: "rgba(196,113,66,.6)",
+    q: "What happened in 2026 at a Connecticut school regarding tampon access for trans students?",
+    opts: [
+      "A new state law mandated tampons in all school restrooms regardless of gender",
+      "A tampon dispenser placed in a boys' restroom was physically torn down",
+      "Playtex donated gender-neutral dispensers to all Connecticut schools",
+      "A student won a lawsuit requiring inclusive period product access"
+    ],
+    ans: 1,
+    expl: "A tampon dispenser placed in a boys' restroom was physically torn down in 2026. Policy can mandate inclusion - social enforcement can remove it. This event shows that the fight over 'tampons in boys' bathrooms' is really a fight over whether trans men are legible as menstruators at all.",
+    src: "ACLU reporting, 2026 · Taylor & Francis inclusive design study, 2020"
+  },
+  // ── Q3: What Mapping Revealed ────────────────────────────────
+  {
+    section: "Q3 · What the Mapping Process Revealed",
+    color: "#3A507A", bg: "rgba(58,80,122,.3)", border: "rgba(58,80,122,.6)",
+    q: "Why did tampon absorbency testing use saline solution instead of blood - a standard that persists today?",
+    opts: [
+      "Saline is a more accurate physiological substitute for menstrual fluid",
+      "Blood is too expensive to obtain for large-scale laboratory testing",
+      "Manufacturers resisted blood coagulation - it changed absorbency rankings and created liability",
+      "The FDA mandated saline for standardization across manufacturers"
+    ],
+    ans: 2,
+    expl: "Researcher Nancy Reame demonstrated that blood vs. saline changes absorbency rankings significantly - lower-ranked tampons rise with blood testing, creating mislabeling liability. Manufacturers resisted. The social taboo around blood was the mechanism by which science was compromised. (CMAJ – Tampon Task Force)",
+    src: "CMAJ – Tampon Task Force · PMC – 'Rely and Toxic Shock Syndrome'"
+  },
+  {
+    section: "Q3 · What the Mapping Process Revealed",
+    color: "#3A507A", bg: "rgba(58,80,122,.3)", border: "rgba(58,80,122,.6)",
+    q: "A 2023 Mamavation/EHN lab study tested Playtex Sport tampons for PFAS indicators. What did they find?",
+    opts: [
+      "0 ppm - completely clean",
+      "3 ppm - within safe limits",
+      "19 ppm of organic fluorine - among the highest flagged across brands tested",
+      "PFAS were found but below the FDA threshold for concern"
+    ],
+    ans: 2,
+    expl: "Playtex Sport Regular & Super scored 19 ppm of organic fluorine - a PFAS indicator - in EPA-certified lab testing, making it among the most flagged brands. Separately, a UC Berkeley 2026 study detected lead, arsenic, and cadmium in tampons. The FDA has no requirement to test for PFAS or heavy metals in tampons.",
+    src: "Mamavation / Environmental Health News lab investigation, 2023 · UC Berkeley Study, 2026"
+  },
+  {
+    section: "Q3 · What the Mapping Process Revealed",
+    color: "#3A507A", bg: "rgba(58,80,122,.3)", border: "rgba(58,80,122,.6)",
+    q: "What does the mapping process reveal about the relationship between period poverty and TSS risk - which seems like a separate public health issue?",
+    opts: [
+      "They are unrelated - TSS is caused by bacteria, not by economic conditions",
+      "Period poverty slightly increases risk but the correlation is minor",
+      "The pink tax creates period poverty, which leads to prolonged tampon use, which is a TSS risk factor - the pricing structure creates the health risk it profits from warning about",
+      "TSS risk is highest among affluent users who have access to high-absorbency tampons"
+    ],
+    ans: 2,
+    expl: "This is what tracing connections reveals: the pink tax makes tampons expensive → period poverty → menstruators use tampons longer than 8 hours (because they can't afford to replace them) → prolonged use is a documented TSS risk factor. These are not separate issues. They are one system.",
+    src: "PMC Menstrual Health Equity 2022 · CMAJ Tampon Task Force · Washington Post TSS coverage"
+  },
+];
+
+let cur = 0, score = 0, answered = false;
+
+function start() {
+  document.getElementById('s-title').classList.remove('show');
+  document.getElementById('s-game').classList.add('show');
+  load();
+}
+
+function load() {
+  answered = false;
+  const q = Qs[cur], total = Qs.length;
+  document.getElementById('prog').style.width = `${(cur/total)*100}%`;
+  document.getElementById('qlabel').textContent = `Question ${cur+1} of ${total}`;
+  document.getElementById('stag').textContent = `Score: ${score}`;
+
+  const st = document.getElementById('stag2');
+  st.textContent = q.section;
+  st.style.background = q.bg;
+  st.style.color = q.color === '#7B253A' ? '#EDCCD2' : q.color === '#C47142' ? '#F5D5B8' : '#C8D8F0';
+  st.style.border = `1px solid ${q.border}`;
+
+  document.getElementById('qtext').textContent = q.q;
+
+  const og = document.getElementById('opts');
+  og.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = o;
+    b.onclick = () => pick(i);
+    og.appendChild(b);
+  });
+
+  document.getElementById('expl').classList.remove('show');
+  document.getElementById('nbtn').classList.remove('show');
+}
+
+function pick(i) {
+  if (answered) return;
+  answered = true;
+  const q = Qs[cur];
+  const btns = document.querySelectorAll('.opt');
+  btns.forEach((b, j) => {
+    b.disabled = true;
+    if (j === q.ans) b.classList.add('correct');
+    else if (j === i) b.classList.add('wrong');
+    else b.classList.add('show-c');
+  });
+  if (i === q.ans) score++;
+
+  const ev = document.getElementById('expl-v');
+  ev.textContent = i === q.ans ? '✓ Correct' : '✗ Not quite';
+  ev.className = 'expl-v ' + (i === q.ans ? 'ok' : 'no');
+  document.getElementById('expl-t').textContent = q.expl;
+  document.getElementById('expl-s').textContent = `Source: ${q.src}`;
+  document.getElementById('expl').classList.add('show');
+  document.getElementById('nbtn').classList.add('show');
+  document.getElementById('stag').textContent = `Score: ${score}`;
+}
+
+function next() {
+  cur++;
+  if (cur >= Qs.length) end();
+  else load();
+}
+
+function end() {
+  document.getElementById('s-game').classList.remove('show');
+  document.getElementById('s-end').classList.add('show');
+  document.getElementById('fn').textContent = `${score}/${Qs.length}`;
+  const p = score / Qs.length;
+  let v = '';
+  if (p === 1) v = 'You knew all of it - which means you already understood that the ordinary conceals the political.';
+  else if (p >= .7) v = 'You knew most of it. The gaps that caught you were designed to catch you.';
+  else if (p >= .4) v = 'Half the knowledge hidden in this object was protected by law, corporate strategy, or taboo. That is not a coincidence.';
+  else v = 'You didn\'t know - and neither did I, until I started mapping. The more important question is: who benefits from your not-knowing?';
+  document.getElementById('fv').textContent = v;
+}
+
+function replay() {
+  cur = 0; score = 0; answered = false;
+  document.getElementById('s-end').classList.remove('show');
+  document.getElementById('s-title').classList.add('show');
+}
+</script>
+</body>
+</html>
